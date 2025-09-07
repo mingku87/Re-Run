@@ -22,7 +22,8 @@ public class ButtonInteraction : MonoBehaviour
     {
         isPressed = false;
         canInteract = false;
-        mat.color = Color.red;
+        if (mat != null)
+            mat.color = Color.red;
 
         if (GameManager.stage < GameConstant.buttonStage) return;
         spike.SetActive(true);

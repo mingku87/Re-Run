@@ -9,6 +9,7 @@ TagManager:
   - CheckPointTrigger
   - Ground
   - Goal
+  - ArrowTrap
   layers:
   - Default
   - TransparentFX

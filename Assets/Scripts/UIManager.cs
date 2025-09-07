@@ -6,12 +6,14 @@ public class UIMAnager : SingletonObject<UIMAnager>
 {
     [SerializeField] private ShowStageNamePanel showStageNamePanel;
     [SerializeField] private TextMeshProUGUI resetCountText;
+    [SerializeField] private TextMeshProUGUI ScoreText;
     [SerializeField] private GameObject fadeOut;
     [SerializeField] private GameObject openDoorUI;
     private Animator fadeOutAnimator => fadeOut.GetComponent<Animator>();
     public static bool isFadeOutWorking = false;
     public static int resetCount;
     public static int fadeOutTime;
+    public static int score;
 
 
     protected override void Awake()
@@ -21,7 +23,7 @@ public class UIMAnager : SingletonObject<UIMAnager>
         GameManager.Instance.OnStageStart += StartStage;
         GameManager.Instance.OnStageRestart += Reset;
         foreach (AnimationClip clip in fadeOutAnimator.runtimeAnimatorController.animationClips)
-            if (clip.name == "FadeOut") fadeOutTime = (int)(clip.length / fadeOutAnimator.speed * 1000);
+            if (clip.name == "FadeOut") fadeOutTime = (int)(clip.length / fadeOutAnimator.speed * 500);
     }
 
     public void StartStage()
@@ -33,6 +35,12 @@ public class UIMAnager : SingletonObject<UIMAnager>
     {
         resetCount++;
         resetCountText.text = "X " + resetCount;
+    }
+    
+    public void AddScore()
+    {
+        score++;
+        ScoreText.text = "SCORE : " + score;
     }
 
     async public void FadeOut()

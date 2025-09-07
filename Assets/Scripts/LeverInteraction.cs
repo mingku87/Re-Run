@@ -15,7 +15,7 @@ public class LeverInteraction : MonoBehaviour
     void Awake()
     {
         GameManager.Instance.OnStageStart += Initialize;
-        GameManager.Instance.OnStageRestart += Initialize;
+        //GameManager.Instance.OnStageRestart += Initialize;
     }
 
     public void Initialize()
@@ -34,6 +34,7 @@ public class LeverInteraction : MonoBehaviour
             PullLever();
         }
     }
+
     void PullLever()
     {
         isPulled = true;

@@ -6,12 +6,14 @@ public class SpikeController : MonoBehaviour
     [SerializeField] private BoxCollider trigger;
     private bool hasWork;
     private Animator animator => GetComponent<Animator>();
+    
+    float animationOffset;
 
     void Awake()
     {
         GameManager.Instance.OnStageStart += Initialize;
         GameManager.Instance.OnStageRestart += Initialize;
-
+        animationOffset = transform.position.x * 1f;
         Initialize();
     }
 
@@ -24,6 +26,9 @@ public class SpikeController : MonoBehaviour
 
         trigger.enabled = !isLoop;
         animator.SetBool("isLoop", isLoop);
+
+        animator.Play("Spike", 0, animationOffset);
+
     }
 
     void OnTriggerEnter(Collider other)

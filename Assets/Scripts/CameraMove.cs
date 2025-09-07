@@ -13,8 +13,8 @@ public class CameraMove : SingletonObject<CameraMove>
 
     private float yaw = 0f;
     private float pitch = 0f;
-    private const float minPitch = -40f;
-    private const float maxPitch = 10f;
+    private const float minPitch = -60f;
+    private const float maxPitch = 40f;
 
     Vector3 desiredPosition;
 

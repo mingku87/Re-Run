@@ -8,7 +8,8 @@ public class TriggerDieWhenEntered : MonoBehaviour
         {
             if (other.gameObject.CompareTag("Player"))
             {
-                GameManager.Instance.Restart();
+                PlayerController.Instance.Die();
+                Debug.Log("test");
             }
         }
     }

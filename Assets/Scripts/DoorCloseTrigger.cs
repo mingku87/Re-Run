@@ -9,7 +9,7 @@ public class DoorCloseTrigger : MonoBehaviour
     void Awake()
     {
         GameManager.Instance.OnStageStart += Initialize;
-        GameManager.Instance.OnStageRestart += Initialize;
+        //GameManager.Instance.OnStageRestart += Initialize;
     }
 
     public void Initialize()

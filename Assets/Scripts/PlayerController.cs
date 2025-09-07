@@ -6,7 +6,7 @@ public class PlayerController : SingletonObject<PlayerController>
 {
     private Transform cameraTransform => CameraMove.Instance.transform;
     private Rigidbody rb => GetComponent<Rigidbody>();
-    private bool isGrounded = false;
+    public bool isGrounded = false;
     public int jumpCount = GameConstant.maxJumpCount;
     private int jumpLimitCount = GameConstant.playerJumpLimitCount;
     [SerializeField] private GameObject jumpLimitCountText;
@@ -16,6 +16,15 @@ public class PlayerController : SingletonObject<PlayerController>
     private bool isMovingReverse = false;
     private bool isDead;
 
+    [SerializeField] private float jumpKeyBuffer;
+    private float jumpKeyBufferSetInSeconds = 0.1f;
+    private float groundBuffer;
+    private float groundBufferSetInSeconds = 0.1f;
+
+    [SerializeField] GameObject playerCorpes;
+
+    // 올라가는건 느리게 내려가는건 조금 빠르게
+
     protected override void Awake()
     {
         base.Awake();
@@ -24,10 +33,14 @@ public class PlayerController : SingletonObject<PlayerController>
         GameManager.Instance.OnStageRestart += Restart;
     }
 
+    // TODO "canMove" does not have to be in the gameManager
     void Update()
     {
         if (GameManager.canMove == false || isDead) return;
 
+        jumpKeyBuffer -= Time.deltaTime;
+        groundBuffer = isGrounded ? groundBufferSetInSeconds : groundBuffer - Time.deltaTime;
+       
         LookForward();
         Move();
         Jump();
@@ -54,7 +67,7 @@ public class PlayerController : SingletonObject<PlayerController>
         float moveX = Input.GetAxisRaw("Horizontal");
         float moveZ = Input.GetAxisRaw("Vertical");
 
-        if (isMovingReverse == true && GameManager.isClear == false) moveX *= -1;
+        //if (isMovingReverse == true && GameManager.isClear == false) moveX *= -1;
 
         Vector3 forward = cameraTransform.forward;
         Vector3 right = cameraTransform.right;
@@ -73,6 +86,7 @@ public class PlayerController : SingletonObject<PlayerController>
         if (GameManager.isClear) return;
 
         if (transform.position.y < -10) Die();
+        /*
         if (GameManager.stage < GameConstant.playerDieWhenStopStage) return;
         if (rb.linearVelocity.sqrMagnitude <= 0.1f) stopTimer -= Time.deltaTime;
         else
@@ -82,14 +96,24 @@ public class PlayerController : SingletonObject<PlayerController>
         }
 
         if (stopTimer <= 0 && hasBeenMove == true) Die();
+        */
     }
 
     private void Jump()
     {
-        if (jumpCount == 0) return;
-        if (jumpLimitCount == 0) return;
-        if (Input.GetKeyDown(KeyCode.Space) == false) return;
 
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            jumpKeyBuffer = jumpKeyBufferSetInSeconds;
+        }
+
+        if (jumpCount == 0) return;
+        if (jumpLimitCount == 0) return; // TODO not used
+
+        if (jumpKeyBuffer < 0f) return;
+        if (groundBuffer < 0f) return;
+
+        jumpKeyBuffer = 0;
         rb.linearVelocity = new Vector3(rb.linearVelocity.x, GameConstant.playerJumpForce, rb.linearVelocity.z);
         jumpCount--;
         isGrounded = false;
@@ -103,13 +127,16 @@ public class PlayerController : SingletonObject<PlayerController>
     void ApplyGravity()
     {
         if (isGrounded == true) return;
-
-        float multiplier = rb.linearVelocity.y > 0 ?
+        float multiplier = rb.linearVelocity.y > 0 && Input.GetKey(KeyCode.Space) ?
             GameConstant.playerGravityMultiplier : GameConstant.playerFallMultiplier;
+
         rb.linearVelocity += Vector3.up * Physics.gravity.y * multiplier * Time.deltaTime;
     }
 
-    void OnTriggerEnter(Collider other)
+    // TODO this is a bad way to check for ground
+    // what if the script never calls the exit??
+
+    void OnTriggerStay(Collider other)
     {
         if (other.CompareTag(GameConstant.groundTag))
         {
@@ -156,5 +183,6 @@ public class PlayerController : SingletonObject<PlayerController>
         rb.linearVelocity = new Vector3(0, rb.linearVelocity.y, 0);
         isDead = true;
         GameManager.Instance.Restart();
+        Instantiate(playerCorpes, transform.position, Quaternion.identity);
     }
 }

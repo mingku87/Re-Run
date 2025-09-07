@@ -10,7 +10,7 @@ public enum BlockType
     MoveRight
 }
 
-public class BlockController : MonoBehaviour
+public class BreakingBoardController : MonoBehaviour
 {
     [SerializeField] private List<BlockType> blockTypeByStage = new();
     [SerializeField] private GameObject disappearTrigger;

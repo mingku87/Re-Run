@@ -39,10 +39,10 @@ public class GameManager : SingletonObject<GameManager>
     {
         if (isClear) return;
 
-        canMove = false;
+        //canMove = false;
         OnStageStart?.Invoke();
         await Task.Delay(2000);
-        canMove = true;
+        //canMove = true;
     }
 
     public void ClearGame()
@@ -54,7 +54,17 @@ public class GameManager : SingletonObject<GameManager>
     async public void Restart()
     {
         UIMAnager.Instance.FadeOut();
-        canMove = false;
+        canMove = false; 
+        await Task.Delay(UIMAnager.fadeOutTime / 2);
+        OnStageRestart?.Invoke();
+        await Task.Delay(UIMAnager.fadeOutTime / 2);
+        canMove = true;
+    }
+
+    async public void ResetStage()
+    {
+        UIMAnager.Instance.FadeOut();
+        canMove = false; 
         await Task.Delay(UIMAnager.fadeOutTime / 2);
         OnStageRestart?.Invoke();
         await Task.Delay(UIMAnager.fadeOutTime / 2);

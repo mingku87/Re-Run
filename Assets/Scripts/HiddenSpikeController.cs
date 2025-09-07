@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class HiddenSpikeController : MonoBehaviour
 {
+    // TODO this is exactly same as activate object at stage script.
+
     [SerializeField] private GameObject spikes;
     void Awake()
     {
